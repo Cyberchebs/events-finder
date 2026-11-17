@@ -39,7 +39,7 @@ The page uses responsive event and Nigerian location search fields, and the same
 ### LoginPage
 
 File: app/login/LoginForm.tsx
-Last updated: 2026-11-03
+Last updated: 2026-11-17
 
 | Property         | Class                                                                                                   |
 | ---------------- | --------------------------------------------------------------------------------------------------------|
@@ -49,6 +49,7 @@ Last updated: 2026-11-03
 | Heading          | `text-[23px] font-extrabold tracking-tight text-ink`                                                     |
 | Input state      | `border border-border bg-surface-2 px-3 py-2.5 focus-within:ring-2 focus-within:ring-brand-line`        |
 | Primary action   | `bg-brand px-4 py-3 text-brand-ink`                                                                     |
+| Google sign-in   | Secondary button with the multicolor Google G mark                                                     |
 | Supporting note  | `bg-brand-soft px-3 py-2 text-ink-2`                                                                    |
 
 **Pattern notes:**
