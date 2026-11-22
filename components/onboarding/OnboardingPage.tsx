@@ -77,14 +77,22 @@ export async function OnboardingPage({
     redirect("/onboarding/profile");
   }
 
-  const isRepeatEvent = profile?.is_organizer === true && profile.onboarding_step === null;
+  const isRepeatEvent =
+    profile?.is_organizer === true &&
+    profile.onboarding_step === null &&
+    Boolean(profile.paystack_subaccount_code);
   const isNewEvent =
     step === "event" &&
     !eventId &&
     (createNew || isRepeatEvent);
 
   if (isRepeatEvent) {
-    if (step !== "event" && step !== "tiers" && step !== "publish") {
+    if (
+      step !== "event" &&
+      step !== "tiers" &&
+      step !== "publish" &&
+      step !== "payout"
+    ) {
       redirect("/onboarding/publish");
     }
 
@@ -145,7 +153,9 @@ export async function OnboardingPage({
   const currentStep = isRepeatEvent
     ? 5
     : profile?.is_organizer
-      ? Math.max(profile.onboarding_step ?? 1, 1)
+      ? (profile.paystack_subaccount_code
+          ? Math.max(profile.onboarding_step ?? 1, 1)
+          : 2)
       : 1;
   const requestedStep = stepNumbers[step];
   if (requestedStep > currentStep) {
