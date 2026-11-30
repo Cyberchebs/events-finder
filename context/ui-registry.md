@@ -21,7 +21,7 @@ After building any component — update this file with the component name, file 
 ### DiscoverPage
 
 File: components/discover/DiscoverPageClient.tsx (server data bootstrap: app/page.tsx)
-Last updated: 2026-11-10
+Last updated: 2026-11-30
 
 | Property           | Class                                                                                                      |
 | ------------------ | ---------------------------------------------------------------------------------------------------------- |
@@ -30,7 +30,7 @@ Last updated: 2026-11-10
 | Page title         | `text-[22px] font-extrabold tracking-tight text-ink md:text-[24px]`                                        |
 | Search and filters | `DiscoverSearchBar` with horizontal `CategoryChips` on mobile and desktop                                 |
 | Results grid       | `grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3`                                                     |
-| Loading/error      | Centered muted status text; retry action uses `border-line-2 bg-surface`                                  |
+| Loading/error      | Centered muted status text; retry action uses `border-line-2 bg-surface` and disables with a spinner while refetching |
 | Empty state        | Existing `EmptyState` pattern with location-aware reset                                                    |
 
 **Pattern notes:**
@@ -140,7 +140,7 @@ Rows use an accessible radio-group interaction and the CTA stays unavailable unt
 ### CheckoutForm
 
 File: components/checkout/CheckoutForm.tsx
-Last updated: 2026-10-17
+Last updated: 2026-11-30
 
 | Property         | Class                                                                                               |
 | ---------------- | ----------------------------------------------------------------------------------------------------|
@@ -150,12 +150,12 @@ Last updated: 2026-10-17
 | Text — primary   | `text-ink`; page heading `text-[22px] font-extrabold`; total `text-[15px] font-extrabold`            |
 | Text — secondary | `text-ink-2` event detail; `text-ink-3` labels and availability                                      |
 | Spacing          | Grid `gap-5`; panels `p-4 md:p-6`; tier section `mt-6`; summary `p-4 md:p-5`                           |
-| Hover state      | Primary action `hover:opacity-95`; quantity controls disabled at their limits                        |
+| Hover state      | Primary action `hover:opacity-95`; quantity controls disabled at their limits or while checkout starts |
 | Shadow           | `none`                                                                                              |
 | Accent usage     | Primary action uses `bg-brand text-brand-ink`; low inventory uses `text-warn`                        |
 
 **Pattern notes:**
-The checkout summary is derived from the selected tier’s integer-kobo price and current quantity. Quantity is limited to available inventory and the shared `MAX_TICKETS_PER_ORDER` constant. The server-provided timestamp determines whether the event has ended.
+The checkout summary is derived from the selected tier’s integer-kobo price and current quantity. Quantity is limited to available inventory and the shared `MAX_TICKETS_PER_ORDER` constant. The server-provided timestamp determines whether the event has ended. Starting payment disables the primary and quantity controls, displays a spinning indicator with pending copy, and uses a synchronous guard against duplicate requests.
 
 ### CheckoutStatus
 
@@ -573,7 +573,7 @@ Bar height is proportional to `count / firstStageCount`, not independently scale
 ### DoorStaffPanel
 
 File: components/door-staff/DoorStaffPanel.tsx
-Last updated: 2026-09-20
+Last updated: 2026-11-30
 
 | Property         | Class                                                                                                     |
 | ---------------- | ----------------------------------------------------------------------------------------------------------|
@@ -584,6 +584,8 @@ Last updated: 2026-09-20
 
 **Pattern notes:**
 Revoked gates stay in the list permanently (with their historical scan count) rather than being removed — matching the "nothing disappears silently" rule from the UI review. "Revoke" never opens a confirmation modal; it's reversible in one tap ("Re-enable"), so a modal would just be friction without adding real safety.
+
+The gate manager disables gate mutations while one is in flight, shows pending copy with a spinner for create/revoke/copy actions, and guards create/revoke calls synchronously against rapid repeat clicks.
 
 ### GateLinkModal
 
@@ -618,7 +620,7 @@ Headline font size (`22px`) and orb size (`84px`) are intentionally the largest 
 ### BottomTabBar (mobile)
 
 File: components/layout/BottomTabBar.tsx
-Last updated: 2026-11-03
+Last updated: 2026-11-30
 
 | Property         | Class                                                                                                     |
 | ---------------- | ----------------------------------------------------------------------------------------------------------|
@@ -647,7 +649,7 @@ Last updated: 2026-11-03
 | Accent usage     | `bg-brand text-brand-ink` on the single "Create event" CTA; logo mark uses the brand token                 |
 
 **Pattern notes:**
-The control follows Supabase's live auth state: logged-out users see "Log in," while signed-in users get a profile avatar link and a separate "Log out" action that calls `supabase.auth.signOut()`. A brief status placeholder is shown while the browser session is restored. The "Create event" CTA remains the single high-contrast action.
+The control follows Supabase's live auth state: logged-out users see "Log in," while signed-in users get a profile avatar link and a separate "Log out" action that calls `supabase.auth.signOut()`. The sign-out action disables and shows a spinner while pending. A brief status placeholder is shown while the browser session is restored. The "Create event" CTA remains the single high-contrast action.
 
 ---
 

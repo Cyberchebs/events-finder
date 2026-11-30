@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { LoaderCircle } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { BottomTabBar } from "@/components/layout/BottomTabBar";
 import { EventCard } from "@/components/discover/EventCard";
@@ -23,7 +24,7 @@ export function DiscoverPageClient({ initialFeed }: Props) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [locationQuery, setLocationQuery] = useState("");
-  const { data, error, isPending, refetch } = usePublishedEvents(initialFeed);
+  const { data, error, isFetching, isPending, refetch } = usePublishedEvents(initialFeed);
 
   const filteredEvents = useMemo(() => {
     if (!data) {
@@ -131,11 +132,18 @@ export function DiscoverPageClient({ initialFeed }: Props) {
                 Events could not be loaded. Check your connection and try again.
               </p>
               <button
-                className="rounded-lg border border-line-2 bg-surface px-4 py-2 text-[12px] font-bold text-ink transition-colors hover:bg-surface-2"
+                aria-busy={isFetching}
+                className="inline-flex items-center gap-2 rounded-lg border border-line-2 bg-surface px-4 py-2 text-[12px] font-bold text-ink transition-colors hover:bg-surface-2 disabled:cursor-wait disabled:opacity-60"
+                disabled={isFetching}
                 onClick={() => void refetch()}
                 type="button"
               >
-                Try again
+                {isFetching ? (
+                  <>
+                    <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />
+                    Trying again…
+                  </>
+                ) : "Try again"}
               </button>
             </div>
           ) : filteredEvents.length === 0 ? (

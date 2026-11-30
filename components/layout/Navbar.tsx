@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { LogOut, Plus, Ticket } from "lucide-react";
+import { LoaderCircle, LogOut, Plus, Ticket } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 
 type Props = {
@@ -122,7 +122,11 @@ export function Navbar({ currentPath = "/" }: Props) {
                 title="Log out"
                 type="button"
               >
-                <LogOut aria-hidden="true" className="h-4 w-4" />
+                {isSigningOut ? (
+                  <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />
+                ) : (
+                  <LogOut aria-hidden="true" className="h-4 w-4" />
+                )}
               </button>
             </div>
           ) : (

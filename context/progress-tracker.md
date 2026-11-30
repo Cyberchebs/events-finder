@@ -16,6 +16,8 @@ Update this file after every completed feature. Any AI agent reading this should
 
 **Recent feature:** Replaced the five legacy event categories with the requested 12-category taxonomy. Organizer forms, Discover filters, category gradients, and the legacy category sidebar now use the shared list. Migration `20261111002500_replace_event_categories.sql` mapped existing `Music` and `Business` event rows and updated the publishing validator; it is applied and verified remotely. The published-event coordinate check remains `NOT VALID` and enforces coordinates on new writes.
 
+**Recent UX improvement:** Async actions now show clear pending feedback and disable repeat clicks while checkout starts, gate links are copied or revoked, desktop sign-out runs, or Discover retries its event request. Checkout guards duplicate submissions synchronously and locks quantity controls while the Paystack request is in flight.
+
 **Live Paystack Integration Fixes:** Resolved Upstash Redis configuration URL quotes causing 503 during checkout initialization. Updated onboarding routing in `OnboardingPage.tsx` so organizers without a live `paystack_subaccount_code` are guided to `/onboarding/payout` rather than locked out to `/onboarding/publish`. Verified Paystack live bank list and subaccount API directly against live Paystack credentials. Verified Next.js 16.3.4 production build.
 
 **Phase 7 validation:** Focused ESLint, `npx tsc --noEmit`, `npm run build`, and `git diff --check` passed. Live Geoapify suggestions and map rendering remain unverified; published-event end-to-end verification is still pending.

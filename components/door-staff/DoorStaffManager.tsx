@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
-import { Copy, DoorOpen, Plus, ShieldCheck, ShieldOff, X } from "lucide-react";
+import { Copy, DoorOpen, LoaderCircle, Plus, ShieldCheck, ShieldOff, X } from "lucide-react";
 import {
   createDoorStaffAccess,
   revokeDoorStaffAccess,
@@ -31,7 +31,10 @@ export function DoorStaffManager({ eventId, eventTitle, gates }: Props) {
   const [generatedLink, setGeneratedLink] = useState<string | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [busyGateId, setBusyGateId] = useState<string | null>(null);
+  const [isCopying, setIsCopying] = useState(false);
   const [message, setMessage] = useState("");
+  const operationInProgress = useRef(false);
 
   useEffect(() => {
     if (!generatedLink) {
@@ -59,6 +62,10 @@ export function DoorStaffManager({ eventId, eventTitle, gates }: Props) {
 
   async function createGate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (operationInProgress.current) {
+      return;
+    }
+    operationInProgress.current = true;
     setBusy(true);
     setMessage("");
     try {
@@ -75,25 +82,34 @@ export function DoorStaffManager({ eventId, eventTitle, gates }: Props) {
       console.error("[DoorStaffManager:createGate] request failed", error);
       setMessage("We couldn't create this gate link. Try again.");
     } finally {
+      operationInProgress.current = false;
       setBusy(false);
     }
   }
 
   async function copyLink() {
-    if (!generatedLink) {
+    if (!generatedLink || isCopying) {
       return;
     }
+    setIsCopying(true);
     try {
       await navigator.clipboard.writeText(generatedLink);
       setMessage("Gate link copied. Share it only with trusted door staff.");
     } catch (error) {
       console.error("[DoorStaffManager:copyLink] clipboard write failed", error);
       setMessage("Could not copy the link. Select and copy it instead.");
+    } finally {
+      setIsCopying(false);
     }
   }
 
   async function revokeGate(accessId: string) {
+    if (operationInProgress.current) {
+      return;
+    }
+    operationInProgress.current = true;
     setBusy(true);
+    setBusyGateId(accessId);
     setMessage("");
     try {
       const result = await revokeDoorStaffAccess(eventId, accessId);
@@ -107,6 +123,8 @@ export function DoorStaffManager({ eventId, eventTitle, gates }: Props) {
       console.error("[DoorStaffManager:revokeGate] request failed", error);
       setMessage("We couldn't revoke this gate link. Try again.");
     } finally {
+      operationInProgress.current = false;
+      setBusyGateId(null);
       setBusy(false);
     }
   }
@@ -141,7 +159,8 @@ export function DoorStaffManager({ eventId, eventTitle, gates }: Props) {
             <p className="mt-1 text-[12px] font-medium text-ink-3">{eventTitle}</p>
           </div>
           <button
-            className="inline-flex h-10 items-center gap-2 rounded-md bg-brand px-4 text-[12px] font-bold text-brand-ink hover:opacity-95"
+            className="inline-flex h-10 items-center gap-2 rounded-md bg-brand px-4 text-[12px] font-bold text-brand-ink hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={busy}
             onClick={() => {
               setIsAdding(true);
               setMessage("");
@@ -194,12 +213,18 @@ export function DoorStaffManager({ eventId, eventTitle, gates }: Props) {
                       </span>
                       {active ? (
                         <button
+                          aria-busy={busyGateId === gate.id}
                           className="rounded-md border border-border px-3 py-2 text-[10.5px] font-bold text-live hover:bg-surface-2 disabled:opacity-60"
                           disabled={busy}
                           onClick={() => void revokeGate(gate.id)}
                           type="button"
                         >
-                          Revoke
+                          {busyGateId === gate.id ? (
+                            <>
+                              <LoaderCircle aria-hidden="true" className="mr-1 inline h-3 w-3 animate-spin" />
+                              Revoking…
+                            </>
+                          ) : "Revoke"}
                         </button>
                       ) : null}
                     </div>
@@ -247,6 +272,7 @@ export function DoorStaffManager({ eventId, eventTitle, gates }: Props) {
               <button
                 aria-label="Close"
                 className="rounded-md p-1.5 text-ink-3 hover:bg-surface-2"
+                disabled={busy}
                 onClick={closeModal}
                 type="button"
               >
@@ -285,12 +311,18 @@ export function DoorStaffManager({ eventId, eventTitle, gates }: Props) {
                   />
                 </label>
                 <button
-                  className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-brand px-4 text-[12px] font-bold text-brand-ink hover:opacity-95"
+                  aria-busy={isCopying}
+                  className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-brand px-4 text-[12px] font-bold text-brand-ink hover:opacity-95 disabled:cursor-wait disabled:opacity-60"
+                  disabled={isCopying}
                   onClick={() => void copyLink()}
                   type="button"
                 >
-                  <Copy aria-hidden="true" className="h-4 w-4" />
-                  Copy secure link
+                  {isCopying ? (
+                    <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Copy aria-hidden="true" className="h-4 w-4" />
+                  )}
+                  {isCopying ? "Copying…" : "Copy secure link"}
                 </button>
                 <p className="mt-3 text-[10.5px] font-semibold leading-4 text-ink-3">
                   Anyone with this link can check in tickets for this event. Share it only with trusted staff.
@@ -302,7 +334,8 @@ export function DoorStaffManager({ eventId, eventTitle, gates }: Props) {
                   Gate name
                   <input
                     autoFocus
-                    className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface-2 px-3 text-[13px] font-medium text-ink outline-none focus:ring-2 focus:ring-brand-line"
+                    className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface-2 px-3 text-[13px] font-medium text-ink outline-none focus:ring-2 focus:ring-brand-line disabled:opacity-60"
+                    disabled={busy}
                     maxLength={60}
                     onChange={(event) => setGateLabel(event.currentTarget.value)}
                     placeholder="e.g. North entrance"
@@ -314,11 +347,17 @@ export function DoorStaffManager({ eventId, eventTitle, gates }: Props) {
                   {message}
                 </p>
                 <button
+                  aria-busy={busy}
                   className="mt-3 h-10 w-full rounded-md bg-brand px-4 text-[12px] font-bold text-brand-ink hover:opacity-95 disabled:opacity-60"
                   disabled={busy}
                   type="submit"
                 >
-                  {busy ? "Creating link…" : "Create gate link"}
+                  {busy ? (
+                    <>
+                      <LoaderCircle aria-hidden="true" className="mr-2 inline h-4 w-4 animate-spin align-[-3px]" />
+                      Creating link…
+                    </>
+                  ) : "Create gate link"}
                 </button>
               </form>
             )}

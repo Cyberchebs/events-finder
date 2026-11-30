@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Minus, Plus } from "lucide-react";
+import { ArrowLeft, LoaderCircle, Minus, Plus } from "lucide-react";
 import posthog from "posthog-js";
 import { MAX_TICKETS_PER_ORDER } from "@/lib/constants";
 import type { PublicEvent, PublicTicketTier } from "@/types/events";
@@ -52,16 +52,23 @@ export function CheckoutForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const idempotencyKey = useRef<string | null>(null);
+  const submissionInProgress = useRef(false);
   const canContinue = Boolean(selectedTier && maxQuantity > 0);
   const totalKobo = selectedTier ? selectedTier.price_kobo * quantity : 0;
   const eventHasEnded =
     new Date(event.ends_at).getTime() <= new Date(serverNow).getTime();
 
   async function handleContinue() {
-    if (!selectedTier || isSubmitting || eventHasEnded) {
+    if (
+      !selectedTier ||
+      isSubmitting ||
+      submissionInProgress.current ||
+      eventHasEnded
+    ) {
       return;
     }
 
+    submissionInProgress.current = true;
     setError(null);
     setIsSubmitting(true);
     idempotencyKey.current ??= crypto.randomUUID();
@@ -118,6 +125,7 @@ export function CheckoutForm({
       console.error("[checkout:form] checkout request failed", requestError);
       setError("We couldn't reach checkout. Check your connection and try again.");
     } finally {
+      submissionInProgress.current = false;
       setIsSubmitting(false);
     }
   }
@@ -179,7 +187,7 @@ export function CheckoutForm({
                   <button
                     aria-label="Remove one ticket"
                     className="flex h-9 w-9 items-center justify-center rounded-md border border-line-2 bg-surface text-ink disabled:cursor-not-allowed disabled:opacity-45"
-                    disabled={quantity <= 1}
+                    disabled={quantity <= 1 || isSubmitting}
                     onClick={() => setQuantity((current) => Math.max(current - 1, 1))}
                     type="button"
                   >
@@ -194,7 +202,7 @@ export function CheckoutForm({
                   <button
                     aria-label="Add one ticket"
                     className="flex h-9 w-9 items-center justify-center rounded-md border border-line-2 bg-surface text-ink disabled:cursor-not-allowed disabled:opacity-45"
-                    disabled={quantity >= maxQuantity}
+                    disabled={quantity >= maxQuantity || isSubmitting}
                     onClick={() =>
                       setQuantity((current) => Math.min(current + 1, maxQuantity))
                     }
@@ -247,6 +255,7 @@ export function CheckoutForm({
             </p>
           )}
           <button
+            aria-busy={isSubmitting}
             className="mt-5 h-[42px] w-full rounded-md bg-brand px-4 text-[12px] font-bold text-brand-ink transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-55"
             disabled={!canContinue || eventHasEnded || isSubmitting}
             onClick={handleContinue}
@@ -255,7 +264,12 @@ export function CheckoutForm({
             {eventHasEnded
               ? "Event ended"
               : isSubmitting
-                ? "Starting checkout…"
+                ? (
+                    <>
+                      <LoaderCircle aria-hidden="true" className="mr-2 inline h-4 w-4 animate-spin align-[-3px]" />
+                      Starting checkout…
+                    </>
+                  )
                 : selectedTier?.price_kobo === 0
                   ? "Get free tickets"
                   : "Continue to payment"}
