@@ -55,7 +55,7 @@ export function EventDashboardPreview({ eventId }: Props) {
           <DashboardStatCards
             stats={[
               { label: "Tickets sold", value: "128", detail: "of 240 available" },
-              { label: "Your earnings", value: "₦746,880", detail: "After 20.3% fee" },
+              { label: "Your earnings", value: "₦746,880", detail: "After 4.7% fee" },
               { label: "Event visitors", value: "482", detail: "Since publishing" },
               { label: "Checkout conversion", value: "26.6%", detail: "Visitors to paid tickets" },
             ]}

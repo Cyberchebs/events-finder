@@ -21,20 +21,60 @@ After building any component — update this file with the component name, file 
 ### DiscoverPage
 
 File: components/discover/DiscoverPageClient.tsx (server data bootstrap: app/page.tsx)
-Last updated: 2026-11-30
+Last updated: 2026-12-02
 
 | Property           | Class                                                                                                      |
 | ------------------ | ---------------------------------------------------------------------------------------------------------- |
 | Page shell         | `flex min-h-screen flex-col bg-background text-ink`                                                        |
 | Content shell      | `mx-auto w-full max-w-[1240px] flex-1 px-4 py-5 pb-24 sm:px-6 md:py-8 md:pb-12`                           |
 | Page title         | `text-[22px] font-extrabold tracking-tight text-ink md:text-[24px]`                                        |
-| Search and filters | `DiscoverSearchBar` with horizontal `CategoryChips` on mobile and desktop                                 |
+| Search and filters | `DiscoverSearchBar` with horizontal mobile `CategoryChips`; persistent desktop `CategorySidebar`               |
 | Results grid       | `grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3`                                                     |
 | Loading/error      | Centered muted status text; retry action uses `border-line-2 bg-surface` and disables with a spinner while refetching |
 | Empty state        | Existing `EmptyState` pattern with location-aware reset                                                    |
 
 **Pattern notes:**
-The page uses responsive event and Nigerian location search fields, and the same horizontal category chips at every breakpoint. Location filters match venue/city text across all events in Nigeria. Mobile keeps the fixed bottom tab bar. Event cards, results, retry, and empty states remain token-based. Event feed data is fetched server-first and refreshed through React Query.
+The page uses responsive event and Nigerian location search fields. Mobile keeps horizontal category chips; desktop places a persistent category sidebar to the left of the results. Location filters match venue/city text across all events in Nigeria. Mobile keeps the fixed bottom tab bar. Event cards, results, retry, and empty states remain token-based. Event feed data is fetched server-first and refreshed through React Query.
+
+### CategorySidebar
+
+File: components/discover/CategorySidebar.tsx
+Last updated: 2026-12-02
+
+| Property         | Class                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| Background       | `bg-brand-soft` active row; transparent inactive rows                                      |
+| Border           | `border-t border-border` footer divider                                                    |
+| Border radius    | `rounded-lg` category rows                                                                 |
+| Text — primary   | Active row `text-brand font-bold`; labels `text-[12px] leading-4`                          |
+| Text — secondary | Inactive rows `text-ink-2`; sidebar footer `text-ink-3`                                    |
+| Spacing          | Sidebar `w-52 pr-4`; rows `gap-2.5 px-3 py-2.5`; list `space-y-1`                          |
+| Hover state      | `hover:bg-surface-2 hover:text-ink`                                                        |
+| Shadow           | `none`                                                                                     |
+| Accent usage     | Active category uses `bg-brand-soft text-brand`; icon inherits row text                    |
+
+**Pattern notes:**
+The category sidebar is visible on desktop Discover only, positioned to the left of results after the search fields. Mobile uses the horizontal `CategoryChips` row instead. It uses the shared event category order and selection state.
+
+### DiscoverLoadingState
+
+File: components/discover/DiscoverLoadingState.tsx
+Last updated: 2026-12-02
+
+| Property         | Class                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------------- |
+| Background       | `bg-surface` card shells; `bg-sunken` cover and skeleton blocks                              |
+| Border           | `border border-border`                                                                        |
+| Border radius    | `rounded-2xl` cards; `rounded-md` / `rounded-full` skeleton blocks                            |
+| Text — primary   | No content text while loading                                                                  |
+| Text — secondary | No content text while loading                                                                  |
+| Spacing          | `gap-4` desktop/mobile results grid; `p-4` card body                                          |
+| Hover state      | `none`                                                                                        |
+| Shadow           | `shadow-sm`                                                                                    |
+| Accent usage     | None; skeleton blocks remain neutral                                                           |
+
+**Pattern notes:**
+Loading cards mirror the live Discover card grid and use pulsing neutral skeleton blocks with no colored placeholder surfaces. Route-level loading shells reuse the same card and panel proportions for Discover and Event Detail.
 
 ### LoginPage
 
@@ -99,7 +139,7 @@ Cover uses a category-keyed `bg-gradient-to-br` tile beneath the optional event 
 ### EventDetail
 
 File: components/events/EventDetail.tsx
-Last updated: 2026-11-10
+Last updated: 2026-12-02
 
 | Property         | Class                                                                                                   |
 | ---------------- | --------------------------------------------------------------------------------------------------------|
@@ -289,7 +329,7 @@ Last updated: 2026-11-11
 | Accent usage     | Active state uses the soft brand background and brand text                                                |
 
 **Pattern notes:**
-The same horizontally scrollable category chip row appears directly below search on mobile and desktop. "All" is always first, followed by the 12 shared event categories in their defined order. Long labels remain single-line, shrink-free chips within the horizontally scrollable row. The legacy `CategorySidebar` remains available but is not used by the live Discover page.
+The horizontally scrollable category chip row appears directly below search on mobile only. "All" is always first, followed by the 12 shared event categories in their defined order. Long labels remain single-line, shrink-free chips within the horizontally scrollable row.
 
 ### TierSelector
 
@@ -553,7 +593,7 @@ Last updated: 2026-09-20
 | Accent usage     | `text-ok` on positive trend only — a flat or negative period shows `text-ink-3`, never `text-live`, since a slow week isn't an "error" state |
 
 **Pattern notes:**
-"Your earnings" is always the net figure — `total_kobo` minus `commission_kobo` — with a `text-[10.5px] text-ink-3` "after 20.3% fee" sub-label directly beneath it, matching the rule in `project-scope.md` that gross revenue is never shown to an organizer without the fee already netted out.
+"Your earnings" is always the net figure — `total_kobo` minus `commission_kobo` — with a `text-[10.5px] text-ink-3` "after 4.7% fee" sub-label directly beneath it, matching the rule in `project-scope.md` that gross revenue is never shown to an organizer without the fee already netted out.
 
 ### CheckoutFunnelChart
 
@@ -691,7 +731,7 @@ Last updated: 2026-10-17
 | Spacing          | `p-3.5`; `grid-cols-2 gap-3 lg:grid-cols-4`                    |
 | Hover state      | None                                                            |
 | Shadow           | None                                                            |
-| Accent usage     | Net earnings detail explicitly says “After 20.3% fee”          |
+| Accent usage     | Net earnings detail explicitly says “After 4.7% fee”          |
 
 **Pattern notes:**
 Stat cards use the established dashboard token scale and show organizer earnings only as net after commission. Phase 5 currently supplies sample values; live reads are not wired yet.

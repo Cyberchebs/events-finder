@@ -12,7 +12,7 @@ Next.js (App Router) · TypeScript · Tailwind CSS v4 · Supabase (Postgres, Aut
 - **Idempotent, webhook-driven ticket issuance** — a ticket only exists once Paystack's signed webhook confirms payment, never off the client redirect.
 - **Signed QR tickets** — each code is an HMAC-signed token, not a raw ID, so a screenshot can't become a second valid entry.
 - **Online-only check-in** — door staff scan via a revocable, account-free gate link; there is no offline queue by design.
-- **20.3% commission**, split automatically via Paystack at the point of sale. No refunds, no resale.
+- **4.7% commission**, split automatically via Paystack at the point of sale. No refunds, no resale.
 
 ## Getting started
 

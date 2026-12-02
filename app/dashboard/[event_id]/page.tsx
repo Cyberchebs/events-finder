@@ -178,7 +178,7 @@ export default async function EventDashboardPage({ params }: Props) {
                 {
                   label: "Your earnings",
                   value: formatNaira(dashboard.net_earnings_kobo),
-                  detail: "After 20.3% fee",
+                  detail: "After 4.7% fee",
                 },
                 {
                   label: "Event visitors",

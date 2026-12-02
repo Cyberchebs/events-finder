@@ -40,7 +40,7 @@ export function EventDetail({ event, serverNow }: Props) {
         </Link>
 
         <div className="overflow-hidden rounded-2xl border border-border bg-surface">
-          <div className={`relative h-48 sm:h-64 md:h-80 ${getEventCardGradient(event.category)}`}>
+          <div className={`relative h-48 sm:h-64 md:h-[360px] ${getEventCardGradient(event.category)}`}>
             {event.image_url ? (
               <Image
                 alt=""

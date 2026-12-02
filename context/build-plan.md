@@ -136,7 +136,7 @@ This is the correctness-critical phase — implements the mechanism that prevent
 **Logic:**
 - `POST /api/webhooks/paystack` — verifies `x-paystack-signature` before touching any business logic
 - Checks `processed_webhook_events` for the event ID; if already processed, returns 200 immediately (idempotency)
-- On `charge.success`: converts the matching `reservation` to a real `ticket` row (`status: 'issued'`, a freshly generated **signed QR token** — HMAC of `ticket_id` + server secret), creates the `order` record with `commission_kobo` = 20.3% of `total_kobo`
+- On `charge.success`: converts the matching `reservation` to a real `ticket` row (`status: 'issued'`, a freshly generated **signed QR token** — HMAC of `ticket_id` + server secret), creates the `order` record with `commission_kobo` = 4.7% of `total_kobo`
 - `ticket_purchased` PostHog event fired **server-side** from the webhook handler (source of truth, not the client redirect)
 - Payment-failed path: reservation remains held until its natural expiry; client shown the failed-payment screen with the real `expires_at` countdown
 

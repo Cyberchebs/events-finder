@@ -161,7 +161,7 @@ export default async function DashboardPage() {
                 {
                   label: "Your earnings",
                   value: formatNaira(summary.net_earnings_kobo),
-                  detail: "After 20.3% fee",
+                  detail: "After 4.7% fee",
                 },
                 {
                   label: "Event visitors",

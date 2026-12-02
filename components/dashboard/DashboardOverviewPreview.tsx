@@ -73,7 +73,7 @@ export function DashboardOverviewPreview() {
           <DashboardStatCards
             stats={[
               { label: "Tickets sold", value: "248", detail: "Across all your events" },
-              { label: "Your earnings", value: "₦1,486,000", detail: "After 20.3% fee" },
+              { label: "Your earnings", value: "₦1,486,000", detail: "After 4.7% fee" },
               { label: "Event visitors", value: "1,290", detail: "Across all your events" },
               { label: "Checkout conversion", value: "10.5%", detail: "Visitors to paid tickets" },
             ]}

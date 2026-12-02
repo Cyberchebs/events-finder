@@ -117,7 +117,7 @@ export function PayoutStep({
         Where should we send your money?
       </h1>
       <p className="mt-1 text-[12.5px] font-medium leading-5 text-ink-2">
-        Paystack pays you directly after each sale. Tik-Booth&apos;s 20.3% is taken automatically.
+        Paystack pays you directly after each sale. Tik-Booth&apos;s 4.7% is taken automatically.
       </p>
 
       {payoutConfigured ? (

@@ -30,6 +30,12 @@ Update this file after every completed feature. Any AI agent reading this should
 
 **Recent design alignment:** Responsive navigation, Discover, login, organizer setup, ticket wallet (including the empty state), check-in landing/scanning, and the `/profile` route were aligned to the current screens in `context/tik-booth-designs`. The profile page now includes real ticket, organizer-dashboard/onboarding, and sign-out actions; unsupported profile-edit, interests, privacy, and notification controls were not fabricated. Pages without a direct screen retain their behavior and use the shared design tokens and related page patterns.
 
+**Discover/Event Detail alignment:** Updated the Discover page heading and loading presentation to follow the published Tik-Booth reference, added reference-matched route and client skeleton states for Discover and Event Detail, and increased the Event Detail cover proportion to use the same large visual hero treatment.
+
+**Discover desktop correction:** Desktop Discover now places the shared category navigation in a persistent left sidebar; mobile retains the horizontal category chips. The route loading shell follows the same responsive layout.
+
+**Commission update:** The application commission is now 4.7%; webhook order accounting, new Paystack subaccount setup, onboarding copy, and dashboard fee labels use the new rate. Existing Paystack subaccounts keep their previously configured `percentage_charge` and must be updated in Paystack before the new split applies to them.
+
 **Recent auth refinement:** The login/sign-up Google OAuth button now displays Google's multicolor G mark instead of a generic globe icon; the existing OAuth behavior and button copy are unchanged.
 
 **Design alignment validation:** Focused ESLint, TypeScript, production build, and whitespace checks passed after the latest empty-wallet and scanner-landing refinements. Discover and login were opened in the local browser; authenticated dashboard, onboarding, and ticket-wallet states were not visually exercised because no signed-in test session was available. Comparison of all live routes/states against the reference set remains incomplete, including checkout-result and full ticket-detail screens.
@@ -105,7 +111,7 @@ These were locked in during planning, before any code was written, and should no
 
 - Stack: Next.js (App Router) + TypeScript strict + Tailwind v4 + Supabase (Postgres/Auth/Storage/RLS) + Zustand (UI state only) + TanStack Query (server state) + PostHog + Paystack.
 - One signup flow for everyone — `profiles.is_organizer` starts `false`; "Become an organizer" on the Profile screen is the only upgrade path. No separate attendee/organizer signup.
-- Monetization: fixed **20.3% commission** on every ticket sale, taken via Paystack Split Payments, applied uniformly across all future markets.
+- Monetization: fixed **4.7% commission** on every ticket sale, taken via Paystack Split Payments, applied uniformly across all future markets.
 - Payment provider: **Paystack at launch**, chosen specifically because Stripe Connect does not support payouts to Nigerian bank accounts. Built behind a `PaymentProvider` interface so a pan-African processor (e.g. Flutterwave) can be added for African expansion before Stripe Connect is considered for global markets. Expansion order is **Nigeria → rest of Africa → global**.
 - **No refunds and no resale/transfer of tickets, anywhere in the product.** A purchased, unused ticket is simply unused. This was a deliberate, revisited decision — resale was originally in scope, then explicitly removed.
 - **No age-restriction feature.** Considered and explicitly dropped — self-declared-only enforcement was judged not worth building for MVP.

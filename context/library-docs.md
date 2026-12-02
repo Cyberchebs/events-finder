@@ -265,7 +265,7 @@ Rules:
 
 - `amount` is always the integer kobo value already computed elsewhere (`price_kobo * quantity`) — this function never does currency math itself
 - Passing `subaccount: "ACCT_xxx"` is what triggers the split — Paystack splits automatically based on the **`percentage_charge`** set when the subaccount was created
-- **Commission model**: create each organizer's subaccount with `percentage_charge: 20.3` — by Paystack's convention this means the **main (platform) account** receives 20.3% and the **subaccount (organizer)** receives the remaining 79.7%. Confirm this percentage direction against the current Paystack dashboard/API docs before going live — Paystack's own docs note this exact percentage semantic and it is easy to get backwards
+- **Commission model**: create each organizer's subaccount with `percentage_charge: 4.7` — by Paystack's convention this means the **main (platform) account** receives 4.7% and the **subaccount (organizer)** receives the remaining 95.3%. Confirm this percentage direction against the current Paystack dashboard/API docs before going live — Paystack's own docs note this exact percentage semantic and it is easy to get backwards
 - Reference must be the reservation ID (or a value that maps back to it) so the webhook can locate the correct reservation
 
 ### Create a Subaccount (organizer payout onboarding)
@@ -287,7 +287,7 @@ export async function createSubaccount(params: {
         business_name: params.businessName,
         bank_code: params.bankCode,
         account_number: params.accountNumber,
-        percentage_charge: 20.3,
+        percentage_charge: 4.7,
       }),
     });
     if (!response.ok) return { success: false, error: `Paystack error: ${response.status}` };
@@ -304,7 +304,8 @@ The browser submits the bank code and 10-digit account number only to the authen
 
 Rules:
 
-- `percentage_charge` is always `COMMISSION_RATE` from `lib/constants.ts` (as a percentage, i.e. `20.3`) — never hardcoded a second time here
+- `percentage_charge` is always `COMMISSION_RATE` from `lib/constants.ts` (as a percentage, i.e. `4.7`) — never hardcoded a second time here
+- Changing `COMMISSION_RATE` does not change existing Paystack subaccounts; update their `percentage_charge` through Paystack before relying on the new rate for existing organizers
 - Bank code comes from Paystack's List Banks endpoint — never hand-typed
 - Store the returned `subaccount_code` on `profiles.paystack_subaccount_code`
 
@@ -787,7 +788,7 @@ Quick reference for the rules in this file that carry real consequences if broke
 | Store a door-staff token in plaintext | Store only its hash, same as a password |
 | Let a check-in scan queue offline | Show "No connection" — online-only by design |
 | Store money as a float | Integer kobo |
-| Re-type `0.203` or the hold window inline | Import from `lib/constants.ts` |
+| Re-type `0.047` or the hold window inline | Import from `lib/constants.ts` |
 | Trust `useAuthStore().user` for authorization | `supabase.auth.getUser()` server-side + RLS |
 | Compute "Live" or a countdown from the device clock | Server-provided timestamps |
 | Copy Supabase data into Zustand | Let React Query own server state |

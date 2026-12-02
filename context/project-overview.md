@@ -2,7 +2,7 @@
 
 ## About the Project
 
-Tik-Booth is a full stack event ticketing platform for Nigeria, expanding to the rest of Africa and then globally. Organizers create events — in-person or online — define ticket tiers, and design a custom card look per tier: preset or custom color, optional image, solid or torn shape, normal or metallic finish, and black or white text. Attendees discover events, buy tickets through Paystack, and hold each ticket as a rotatable 3D card with the QR code rendered directly on its face. The platform takes a fixed 20.3% commission on every sale, split automatically at the point of payment.
+Tik-Booth is a full stack event ticketing platform for Nigeria, expanding to the rest of Africa and then globally. Organizers create events — in-person or online — define ticket tiers, and design a custom card look per tier: preset or custom color, optional image, solid or torn shape, normal or metallic finish, and black or white text. Attendees discover events, buy tickets through Paystack, and hold each ticket as a rotatable 3D card with the QR code rendered directly on its face. The platform takes a fixed 4.7% commission on every sale, split automatically at the point of payment.
 
 The entire purchase and check-in flow is built around one hard constraint: **inventory must never oversell, and a ticket must never be usable twice**, even under concurrent buyers or multiple gates scanning at once.
 
@@ -86,7 +86,7 @@ Mobile: fixed bottom tab bar, four tabs — Discover, My tickets, Create, Profil
 
 ### Organizer Dashboard
 
-- Stats: tickets sold, net earnings (always shown after the 20.3% fee, never gross), page visitors, checkout conversion
+- Stats: tickets sold, net earnings (always shown after the 4.7% fee, never gross), page visitors, checkout conversion
 - A funnel chart: viewed → started checkout → paid, sourced from PostHog and queried server-side, scoped strictly to that organizer's own events
 - Events list, including visible drafts with a "Continue" action linked to that specific draft
 - Per-event door-staff management and a per-gate check-in breakdown
@@ -127,7 +127,7 @@ Mobile: fixed bottom tab bar, four tabs — Discover, My tickets, Create, Profil
 - Ticket wallet with 3D cards and a distinct "used" state
 - Online-only check-in scanning via revocable, account-free door-staff links
 - Organizer dashboard — sales stats, PostHog-powered funnel, per-gate check-in breakdown
-- 20.3% commission via Paystack Split Payments, paid out directly to the organizer
+- 4.7% commission via Paystack Split Payments, paid out directly to the organizer
 
 ---
 

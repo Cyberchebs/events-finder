@@ -280,13 +280,13 @@ Fixed business constants are defined once. Never hardcode these values anywhere 
 
 ```typescript
 // lib/constants.ts
-export const COMMISSION_RATE = 0.203; // 20.3%, fixed across all markets
+export const COMMISSION_RATE = 0.047; // 4.7%, fixed across all markets
 export const RESERVATION_HOLD_MINUTES = 10;
 export const MAX_TICKET_CARD_IMAGE_MB = 50;
 export const MAX_TICKETS_PER_ORDER = 10;
 ```
 
-Import and use these constants everywhere the value is needed — never re-type `0.203`, `10`, or `50` inline. The database reservation RPC mirrors the 10-minute and 10-ticket invariants so direct RPC calls cannot bypass them.
+Import and use these constants everywhere the value is needed — never re-type `0.047`, `10`, or `50` inline. The database reservation RPC mirrors the 10-minute and 10-ticket invariants so direct RPC calls cannot bypass them.
 
 ---
 

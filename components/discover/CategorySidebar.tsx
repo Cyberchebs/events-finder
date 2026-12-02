@@ -56,9 +56,9 @@ export function CategorySidebar({
   onSelectCategory,
 }: Props) {
   return (
-    <aside className="w-52 shrink-0 border-r border-border pr-4 py-4">
-      <div className="px-3 pb-2 text-[10.5px] font-extrabold uppercase tracking-wider text-ink-3">
-        Categories
+    <aside className="w-52 shrink-0 pr-4 pt-1">
+      <div className="px-3 pb-2 text-[10px] font-extrabold uppercase tracking-wide text-ink-3">
+        Browse categories
       </div>
       <nav className="space-y-1">
         {CATEGORIES.map((category) => {
@@ -72,10 +72,10 @@ export function CategorySidebar({
               key={category.id}
               type="button"
               onClick={() => onSelectCategory(category.id)}
-              className={`flex w-full items-center gap-3 px-3 py-2.5 text-sm transition-colors text-left ${
+              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[12px] leading-4 transition-colors ${
                 isActive
-                  ? "rounded-l-lg bg-brand-soft font-bold text-brand border-r-2 border-brand"
-                  : "rounded-lg font-medium text-ink-2 hover:bg-surface-2 hover:text-ink"
+                  ? "bg-brand-soft font-bold text-brand"
+                  : "font-medium text-ink-2 hover:bg-surface-2 hover:text-ink"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -84,6 +84,9 @@ export function CategorySidebar({
           );
         })}
       </nav>
+      <p className="mt-5 border-t border-border px-3 pt-4 text-[11px] font-medium leading-4 text-ink-3">
+        Built for the good times. Made for Nigeria.
+      </p>
     </aside>
   );
 }
